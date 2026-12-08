@@ -1,0 +1,17 @@
+[
+  {"word":"dream","style":"noir","line":"The city sells you a dream, then sends you the bill with the rain. I stopped buying years ago.","character":"noir_detective","emotion":"weary"},
+  {"word":"dream","style":"rom-com","line":"I had this ridiculous dream where we got married in a laundromat, and honestly, I woke up smiling.","character":"romcom_lead","emotion":"playful"},
+  {"word":"dream","style":"sci-fi","line":"In the archive, a dream is only a memory the machine has not deleted yet.","character":"scifi_ai","emotion":"detached"},
+  {"word":"dream","style":"thriller","line":"You think you can wake up and walk away? This dream belongs to me now.","character":"thriller_villain","emotion":"menacing"},
+  {"word":"dream","style":"period","line":"She carried her dream through the long winter, folded neatly beneath her coat.","character":"period_narrator","emotion":"wistful"},
+  {"word":"light","style":"noir","line":"The neon light lied to me, same as the dame beside it. I followed anyway.","character":"noir_detective","emotion":"wry"},
+  {"word":"light","style":"rom-com","line":"You are the only person who makes the morning light feel like a plot twist I actually want.","character":"romcom_lead","emotion":"flirty"},
+  {"word":"light","style":"sci-fi","line":"The ship's last light is fading. Our oxygen is not far behind.","character":"scifi_ai","emotion":"ominous"},
+  {"word":"light","style":"thriller","line":"Keep the light off. If they see you, I will have to finish what they started.","character":"thriller_villain","emotion":"threatening"},
+  {"word":"light","style":"period","line":"At dawn, the light crept across the ballroom floor like a servant who knew too much.","character":"period_narrator","emotion":"reflective"},
+  {"word":"night","style":"noir","line":"It was the kind of night where every alley keeps a secret, and none of them are yours.","character":"noir_detective","emotion":"weary"},
+  {"word":"night","style":"rom-com","line":"If tonight goes badly, at least the night sky still looks fantastic over this terrible karaoke bar.","character":"romcom_lead","emotion":"playful"},
+  {"word":"night","style":"sci-fi","line":"Night cycle initiated. All human crew are advised to remain asleep until further notice.","character":"scifi_ai","emotion":"clinical"},
+  {"word":"night","style":"thriller","line":"One more night, and the whole city will forget your name, if I let it.","character":"thriller_villain","emotion":"ominous"},
+  {"word":"night","style":"period","line":"The night was long, the candles were short, and the heart was shorter still.","character":"period_narrator","emotion":"melancholic"}
+]

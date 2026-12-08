@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word → Scene · 单词电影台词配音</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090b;
+      --panel: rgba(18, 20, 24, .88);
+      --panel-strong: #14171c;
+      --line: rgba(255, 255, 255, .09);
+      --ink: #f3f0e8;
+      --muted: #97978f;
+      --gold: #e7c873;
+      --gold-soft: rgba(231, 200, 115, .12);
+      --acid: #d8ff73;
+      --danger: #ff7b72;
+      --radius: 20px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(231, 200, 115, .14), transparent 34rem),
+        radial-gradient(circle at 92% 16%, rgba(74, 183, 171, .09), transparent 30rem),
+        linear-gradient(180deg, #0b0c0f 0%, var(--bg) 48%, #0b0c0e 100%);
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .17;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 2px,
+        rgba(255, 255, 255, .028) 3px
+      );
+      z-index: 20;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 54px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 58px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(231, 200, 115, .48);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-style: italic;
+      box-shadow: inset 0 0 18px var(--gold-soft);
+    }
+
+    .engine {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .025);
+      font-size: 11px;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      color: var(--acid);
+      border-color: rgba(216, 255, 115, .2);
+      background: rgba(216, 255, 115, .055);
+    }
+
+    .hero {
+      margin-bottom: 34px;
+    }
+
+    .kicker {
+      margin: 0 0 15px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 740px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: clamp(48px, 8vw, 108px);
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: -.055em;
+    }
+
+    h1 em {
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .lede {
+      max-width: 610px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .word-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 32px 0 22px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .word-tabs::-webkit-scrollbar { display: none; }
+
+    .word-tab {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 20px;
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .word-tab:hover {
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, .2);
+      transform: translateY(-1px);
+    }
+
+    .word-tab.active {
+      color: #111;
+      background: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 8px 28px rgba(231, 200, 115, .16);
+    }
+
+    .player {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(320px, .82fr);
+      gap: 22px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .045), transparent 46%),
+        var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .player::after {
+      content: attr(data-word);
+      position: absolute;
+      right: -8px;
+      bottom: -28px;
+      font-family: Georgia, serif;
+      font-size: clamp(90px, 14vw, 180px);
+      line-height: 1;
+      color: rgba(255, 255, 255, .025);
+      pointer-events: none;
+      letter-spacing: -.06em;
+    }
+
+    .word-block, .player-block { position: relative; z-index: 1; }
+
+    .word-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .word-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(50px, 7vw, 84px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .word-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+
+    .chip .dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--acid);
+      vertical-align: 1px;
+    }
+
+    .player-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .loop-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .loop-status {
+      color: var(--acid);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .loop-play {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 14px 18px;
+      background: var(--gold);
+      color: #101114;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .loop-play:hover {
+      background: #f0d58a;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(231, 200, 115, .16);
+    }
+
+    .loop-play:active { transform: translateY(0); }
+
+    .loop-play .icon {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+      filter: sepia(.22) saturate(.72);
+    }
+
+    .download-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .download-row a {
+      color: var(--gold);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(231, 200, 115, .25);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 42px 0 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 23px;
+      font-weight: 400;
+      letter-spacing: -.02em;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .line-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .line-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 230px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(18, 20, 24, .56);
+      transition: .2s ease;
+      overflow: hidden;
+    }
+
+    .line-card:hover {
+      border-color: rgba(231, 200, 115, .22);
+      background: rgba(22, 24, 29, .8);
+      transform: translateY(-2px);
+    }
+
+    .line-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--card-accent, var(--gold));
+      opacity: .65;
+    }
+
+    .line-card:nth-child(1) { --card-accent: #aeb7c8; }
+    .line-card:nth-child(2) { --card-accent: #f2a9b8; }
+    .line-card:nth-child(3) { --card-accent: #76d8da; }
+    .line-card:nth-child(4) { --card-accent: #e46f63; }
+    .line-card:nth-child(5) { --card-accent: #d7b77a; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .style-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--card-accent, var(--gold));
+    }
+
+    .character {
+      color: var(--muted);
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    blockquote {
+      margin: 0 0 24px;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: 19px;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+      flex: 1;
+    }
+
+    mark {
+      color: var(--ink);
+      background: linear-gradient(180deg, transparent 56%, rgba(231, 200, 115, .32) 56%);
+      padding: 0 1px;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emotion {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .card-bottom audio {
+      height: 30px;
+      min-width: 0;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .footer code {
+      color: #c8c5bb;
+      font-family: "Cascadia Mono", Consolas, monospace;
+    }
+
+    .empty {
+      padding: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .shell { width: min(100% - 24px, 680px); padding-top: 18px; }
+      .topbar { margin-bottom: 38px; align-items: flex-start; }
+      .engine .pill:not(.ok) { display: none; }
+      .player { grid-template-columns: 1fr; padding: 21px; }
+      .line-grid { grid-template-columns: 1fr; }
+      .line-card { min-height: auto; }
+      .footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">W</span>
+        <span>Word → Scene</span>
+      </div>
+      <div class="engine" id="engine-status"></div>
+    </header>
+
+    <section class="hero">
+      <p class="kicker">One word · Five genres · One loop</p>
+      <h1>一个单词，<br><em>五种电影。</em></h1>
+      <p class="lede">
+        选择单词，试听 noir、rom-com、sci-fi、thriller、period 五种角色的台词配音。
+        整组音频已按顺序拼接，并开启自动循环播放。
+      </p>
+    </section>
+
+    <nav class="word-tabs" id="word-tabs" aria-label="选择单词"></nav>
+    <section id="app">
+      <div class="empty">正在载入配音数据…</div>
+    </section>
+
+    <footer class="footer">
+      <span>语音引擎：Edge TTS + FFmpeg · 情绪由语速与音高参数表现</span>
+      <span>需更新内容时运行 <code>.venv\Scripts\python.exe build_demo.py</code></span>
+    </footer>
+  </main>
+
+  <script src="lines.js"></script>
+  <script>
+    (() => {
+      const data = window.DEMO_DATA;
+      const app = document.getElementById("app");
+      const tabs = document.getElementById("word-tabs");
+      const engineStatus = document.getElementById("engine-status");
+
+      if (!data || !Array.isArray(data.lines) || data.lines.length === 0) {
+        app.innerHTML = '<div class="empty">没有找到配音数据。请先运行 build_demo.py。</div>';
+        return;
+      }
+
+      const lines = data.lines;
+      const report = data.report || {};
+      const words = [...new Set(lines.map(item => item.word))];
+      let activeWord = words[0];
+
+      const esc = value => String(value ?? "");
+      const formatTime = seconds => {
+        if (!Number.isFinite(seconds)) return "—";
+        const m = Math.floor(seconds / 60);
+        const s = Math.round(seconds % 60).toString().padStart(2, "0");
+        return `${m}:${s}`;
+      };
+
+      function addPill(label, ok = false) {
+        const pill = document.createElement("span");
+        pill.className = ok ? "pill ok" : "pill";
+        pill.textContent = label;
+        engineStatus.appendChild(pill);
+      }
+
+      addPill(`${report.engine || "TTS"} ${report.engine_version || ""}`.trim());
+      addPill(`${report.successful_segments ?? 0}/${report.line_count ?? lines.length} segments`, true);
+      addPill(`${report.successful_loops ?? 0} loops`, true);
+
+      function wordReport(word) {
+        return (report.words || []).find(item => item.word === word) || {};
+      }
+
+      function highlight(line, word) {
+        const fragment = document.createDocumentFragment();
+        const safeWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const parts = String(line).split(new RegExp(`(${safeWord})`, "ig"));
+        parts.forEach(part => {
+          if (part.toLowerCase() === word.toLowerCase()) {
+            const mark = document.createElement("mark");
+            mark.textContent = part;
+            fragment.appendChild(mark);
+          } else {
+            fragment.appendChild(document.createTextNode(part));
+          }
+        });
+        return fragment;
+      }
+
+      function pauseAll() {
+        document.querySelectorAll("audio").forEach(audio => audio.pause());
+      }
+
+      function renderTabs() {
+        tabs.replaceChildren();
+        words.forEach(word => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "word-tab" + (word === activeWord ? " active" : "");
+          button.textContent = word;
+          button.addEventListener("click", () => {
+            if (word === activeWord) return;
+            pauseAll();
+            activeWord = word;
+            renderTabs();
+            render();
+          });
+          tabs.appendChild(button);
+        });
+      }
+
+      function render() {
+        const wordLines = lines.filter(item => item.word === activeWord);
+        const meta = wordReport(activeWord);
+        const loopPath = wordLines.find(item => item.loop_path)?.loop_path;
+
+        const player = document.createElement("section");
+        player.className = "player";
+        player.dataset.word = activeWord;
+
+        const wordBlock = document.createElement("div");
+        wordBlock.className = "word-block";
+
+        const label = document.createElement("div");
+        label.className = "word-label";
+        label.textContent = "Now showing";
+
+        const title = document.createElement("h2");
+        title.className = "word-title";
+        title.textContent = activeWord;
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "word-meta";
+        [
+          `${wordLines.length} scenes`,
+          `${formatTime(meta.duration_seconds)} loop`,
+          "0.5s pause between scenes"
+        ].forEach(text => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          chip.append(dot, document.createTextNode(text));
+          metaRow.appendChild(chip);
+        });
+
+        wordBlock.append(label, title, metaRow);
+
+        const playerBlock = document.createElement("div");
+        playerBlock.className = "player-block";
+
+        const loopNote = document.createElement("div");
+        loopNote.className = "loop-note";
+        const loopText = document.createElement("span");
+        loopText.textContent = "整组循环音频";
+        const loopStatus = document.createElement("span");
+        loopStatus.className = "loop-status";
+        loopStatus.textContent = "Loop enabled";
+        loopNote.append(loopText, loopStatus);
+
+        const playButton = document.createElement("button");
+        playButton.type = "button";
+        playButton.className = "loop-play";
+        playButton.innerHTML = '<span class="icon">▶</span><span>循环播放整组</span>';
+
+        const master = document.createElement("audio");
+        master.controls = true;
+        master.loop = true;
+        master.preload = "metadata";
+        if (loopPath) master.src = loopPath;
+
+        playButton.addEventListener("click", () => {
+          if (!loopPath) return;
+          if (master.paused) {
+            pauseAll();
+            master.play();
+          } else {
+            master.pause();
+          }
+        });
+        master.addEventListener("play", () => {
+          playButton.innerHTML = '<span class="icon">❚❚</span><span>暂停循环</span>';
+        });
+        master.addEventListener("pause", () => {
+          playButton.innerHTML = '<span class="icon">▶</span><span>循环播放整组</span>';
+        });
+
+        const downloadRow = document.createElement("div");
+        downloadRow.className = "download-row";
+        const duration = document.createElement("span");
+        duration.textContent = `${formatTime(meta.duration_seconds)} · 5 segments`;
+        const download = document.createElement("a");
+        download.textContent = "下载循环 MP3";
+        download.href = loopPath || "#";
+        download.download = loopPath ? loopPath.split("/").pop() : "";
+        downloadRow.append(duration, download);
+
+        playerBlock.append(loopNote, playButton, master, downloadRow);
+        player.append(wordBlock, playerBlock);
+
+        const sectionHead = document.createElement("div");
+        sectionHead.className = "section-head";
+        const heading = document.createElement("h2");
+        heading.textContent = "五种电影声线";
+        const hint = document.createElement("span");
+        hint.textContent = "点击单句可试听";
+        sectionHead.append(heading, hint);
+
+        const grid = document.createElement("div");
+        grid.className = "line-grid";
+
+        wordLines.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "line-card";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+          const style = document.createElement("span");
+          style.className = "style-name";
+          style.textContent = item.style;
+          const character = document.createElement("span");
+          character.className = "character";
+          character.textContent = item.character;
+          top.append(style, character);
+
+          const quote = document.createElement("blockquote");
+          quote.appendChild(highlight(item.line, activeWord));
+
+          const bottom = document.createElement("div");
+          bottom.className = "card-bottom";
+          const emotion = document.createElement("span");
+          emotion.className = "emotion";
+          emotion.textContent = item.emotion;
+
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.preload = "none";
+          if (item.segment_path) audio.src = item.segment_path;
+          audio.addEventListener("play", () => {
+            document.querySelectorAll("audio").forEach(other => {
+              if (other !== audio) other.pause();
+            });
+          });
+
+          bottom.append(emotion, audio);
+          card.append(top, quote, bottom);
+          grid.appendChild(card);
+        });
+
+        app.replaceChildren(player, sectionHead, grid);
+      }
+
+      renderTabs();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "engine": "edge-tts",
+  "engine_version": "7.4.2",
+  "engine_note": "No TTS MCP tool was exposed in the session. This demo uses verified Edge TTS voice IDs. Emotion is realized through the prosody map because Edge TTS does not expose a native emotion/style parameter.",
+  "generated_at": "2026-12-07T17:24:08+08:00",
+  "word_count": 3,
+  "line_count": 15,
+  "successful_segments": 15,
+  "successful_loops": 3,
+  "loop_playback_note": "MP3 has no native loop flag; enable loop/repeat mode in the player.",
+  "words": [
+    {
+      "word": "dream",
+      "loop_path": "dream/dream_loop.mp3",
+      "duration_seconds": 32.96,
+      "segment_count": 5,
+      "silence_seconds_between_segments": 0.5,
+      "loop_mode": "player_loop_required"
+    },
+    {
+      "word": "light",
+      "loop_path": "light/light_loop.mp3",
+      "duration_seconds": 32.6,
+      "segment_count": 5,
+      "silence_seconds_between_segments": 0.5,
+      "loop_mode": "player_loop_required"
+    },
+    {
+      "word": "night",
+      "loop_path": "night/night_loop.mp3",
+      "duration_seconds": 32.216,
+      "segment_count": 5,
+      "silence_seconds_between_segments": 0.5,
+      "loop_mode": "player_loop_required"
+    }
+  ],
+  "voice_map": {
+    "noir_detective": {
+      "voice_id": "en-US-GuyNeural",
+      "profile": "low, gritty male"
+    },
+    "romcom_lead": {
+      "voice_id": "en-US-AriaNeural",
+      "profile": "bright, upbeat female"
+    },
+    "scifi_ai": {
+      "voice_id": "en-US-SteffanNeural",
+      "profile": "calm, neutral synthetic"
+    },
+    "thriller_villain": {
+      "voice_id": "en-US-ChristopherNeural",
+      "profile": "deep, oppressive male"
+    },
+    "period_narrator": {
+      "voice_id": "en-GB-ThomasNeural",
+      "profile": "measured, elegant British narrator"
+    }
+  },
+  "failures": []
+}

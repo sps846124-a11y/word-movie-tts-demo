@@ -1,0 +1,44 @@
+{
+  "engine": "edge-tts",
+  "engine_version": "7.4.2",
+  "engine_note": "No TTS MCP tool was exposed in the session. This demo uses verified Edge TTS voice IDs. Emotion is realized through the prosody map because Edge TTS does not expose a native emotion/style parameter.",
+  "silence_seconds": 0.5,
+  "sample_rate": 24000,
+  "voice_map": {
+    "noir_detective": {
+      "voice_id": "en-US-GuyNeural",
+      "profile": "low, gritty male"
+    },
+    "romcom_lead": {
+      "voice_id": "en-US-AriaNeural",
+      "profile": "bright, upbeat female"
+    },
+    "scifi_ai": {
+      "voice_id": "en-US-SteffanNeural",
+      "profile": "calm, neutral synthetic"
+    },
+    "thriller_villain": {
+      "voice_id": "en-US-ChristopherNeural",
+      "profile": "deep, oppressive male"
+    },
+    "period_narrator": {
+      "voice_id": "en-GB-ThomasNeural",
+      "profile": "measured, elegant British narrator"
+    }
+  },
+  "emotion_prosody": {
+    "weary":       {"rate": "-14%", "pitch": "-8Hz",  "volume": "+0%"},
+    "playful":     {"rate": "+8%",  "pitch": "+6Hz",  "volume": "+0%"},
+    "detached":    {"rate": "-2%",  "pitch": "-3Hz",  "volume": "+0%"},
+    "menacing":    {"rate": "-16%", "pitch": "-12Hz", "volume": "+0%"},
+    "wistful":     {"rate": "-10%", "pitch": "-2Hz",  "volume": "+0%"},
+    "wry":         {"rate": "-8%",  "pitch": "-4Hz",  "volume": "+0%"},
+    "flirty":      {"rate": "+6%",  "pitch": "+5Hz",  "volume": "+0%"},
+    "ominous":     {"rate": "-14%", "pitch": "-10Hz", "volume": "+0%"},
+    "threatening": {"rate": "-15%", "pitch": "-12Hz", "volume": "+0%"},
+    "reflective":  {"rate": "-8%",  "pitch": "-1Hz",  "volume": "+0%"},
+    "clinical":    {"rate": "-4%",  "pitch": "-3Hz",  "volume": "+0%"},
+    "melancholic": {"rate": "-11%", "pitch": "-3Hz",  "volume": "+0%"},
+    "_default":    {"rate": "-5%",  "pitch": "+0Hz",  "volume": "+0%"}
+  }
+}
